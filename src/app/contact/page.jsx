@@ -52,30 +52,27 @@ export default function ContactPage() {
       : 'Not provided';
 
     try {
-      const res = await fetch('https://formsubmit.co/ajax/SynthCraft.dev@gmail.com', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          _subject: `New SynthCraft Inquiry: ${form.service} (${form.name})`,
-          _template: 'table',
-          _captcha: 'false',
-          Name: form.name,
-          Email: form.email,
-          Phone: fullPhone,
-          'Company / Project': form.company.trim() || 'Not provided',
-          'Engagement Type': form.service,
-          'Estimated Budget': form.budget,
-          'Project Brief & Goals': form.message,
+          name: form.name,
+          email: form.email,
+          phone: fullPhone,
+          company: form.company.trim() || 'Not provided',
+          service: form.service,
+          budget: form.budget,
+          message: form.message,
         }),
       });
 
       const data = await res.json();
 
-      if (!res.ok || data.success === 'false') {
-        throw new Error(data.message || 'Could not send email.');
+      if (!res.ok || data.error || data.success === false || data.success === 'false') {
+        throw new Error(data.error || data.message || 'Could not send email.');
       }
 
       setStatus({
